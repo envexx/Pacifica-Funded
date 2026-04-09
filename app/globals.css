@@ -1,0 +1,283 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Satoshi Font (local, Indian Type Foundry / Fontshare) ──────── */
+/* Variable — satu file untuk semua weight 300–900 */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-VariableItalic.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  font-style: italic;
+}
+/* Static fallbacks */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  font-style: normal;
+}
+
+/* ─── JetBrains Mono (angka / kode trading saja) ────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ─── Design Tokens ─────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --background: 220 50% 3%;
+    --foreground: 210 40% 96%;
+    --card: 220 40% 6%;
+    --card-foreground: 210 40% 96%;
+    --popover: 220 40% 6%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 186 94% 42%;
+    --primary-foreground: 220 50% 3%;
+    --secondary: 215 30% 12%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 215 30% 12%;
+    --muted-foreground: 215 16% 50%;
+    --accent: 215 28% 16%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 210 40% 96%;
+    --border: 215 28% 11%;
+    --input: 215 28% 11%;
+    --ring: 186 94% 42%;
+    --radius: 0.625rem;
+    --teal: #06d6c4;
+    --teal-glow: rgba(6, 214, 196, 0.15);
+  }
+}
+
+/* ─── Base Reset ─────────────────────────────────────────────────── */
+@layer base {
+  * { @apply border-border; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: 'Satoshi', system-ui, sans-serif;
+    font-weight: 400;
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(6,214,196,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 100%, rgba(6,180,212,0.05) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* Semua heading pakai Satoshi Black (900) */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Satoshi', system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+}
+
+/* ─── Font utilities ─────────────────────────────────────────────── */
+.font-satoshi { font-family: 'Satoshi', system-ui, sans-serif; }
+.font-display { font-family: 'Satoshi', system-ui, sans-serif; }
+
+/* Satoshi variable weight helpers */
+.satoshi-light    { font-variation-settings: 'wght' 300; }
+.satoshi-regular  { font-variation-settings: 'wght' 400; }
+.satoshi-medium   { font-variation-settings: 'wght' 500; }
+.satoshi-bold     { font-variation-settings: 'wght' 700; }
+.satoshi-black    { font-variation-settings: 'wght' 900; }
+
+.font-num {
+  font-family: 'JetBrains Mono', 'Menlo', monospace;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Color utilities ────────────────────────────────────────────── */
+.text-bull { color: #22c55e; }
+.text-bear { color: #ef4444; }
+.text-warn { color: #f59e0b; }
+.text-teal { color: var(--teal); }
+
+/* ─── Gradient text ──────────────────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #06d6c4 0%, #0ff4fc 40%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.text-gradient-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fde68a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Glassmorphism ──────────────────────────────────────────────── */
+.glass {
+  background: rgba(6,214,196,0.03);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(6,214,196,0.1);
+}
+.glass-dark {
+  background: rgba(10,15,30,0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.glass-card {
+  background: rgba(10,15,28,0.8);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.glass-card:hover {
+  border-color: rgba(6,214,196,0.2);
+  box-shadow: 0 0 24px rgba(6,214,196,0.06);
+}
+
+/* ─── Glow ───────────────────────────────────────────────────────── */
+.glow-teal    { box-shadow: 0 0 20px rgba(6,214,196,0.25), 0 0 60px rgba(6,214,196,0.1); }
+.glow-teal-sm { box-shadow: 0 0 8px rgba(6,214,196,0.3); }
+.text-glow    { text-shadow: 0 0 20px rgba(6,214,196,0.5); }
+
+/* ─── Background patterns ────────────────────────────────────────── */
+.hero-mesh {
+  background:
+    radial-gradient(ellipse 100% 60% at 50% -5%, rgba(6,214,196,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 20% 30%, rgba(6,180,212,0.08) 0%, transparent 50%);
+}
+.dot-grid {
+  background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ─── Animations ─────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(6,214,196,0.2); }
+  50%       { box-shadow: 0 0 24px rgba(6,214,196,0.5), 0 0 48px rgba(6,214,196,0.15); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes flash-green {
+  0%,100% { background: transparent; }
+  50%      { background: rgba(34,197,94,0.1); }
+}
+@keyframes flash-red {
+  0%,100% { background: transparent; }
+  50%      { background: rgba(239,68,68,0.1); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes accordion-down {
+  from { height: 0; }
+  to   { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to   { height: 0; }
+}
+
+.animate-float           { animation: float 4s ease-in-out infinite; }
+.animate-float-slow      { animation: float-slow 6s ease-in-out infinite; }
+.animate-pulse-glow      { animation: pulse-glow 2.5s ease-in-out infinite; }
+.animate-fade-up         { animation: fade-up 0.5s ease-out forwards; }
+.animate-fade-in         { animation: fade-in 0.3s ease-out forwards; }
+.animate-scale-in        { animation: scale-in 0.2s ease-out forwards; }
+.animate-shimmer         { background-size: 200% auto; animation: shimmer 2.5s linear infinite; }
+.animate-marquee         { animation: marquee 28s linear infinite; }
+.animate-flash-green     { animation: flash-green 0.4s ease-in-out; }
+.animate-flash-red       { animation: flash-red 0.4s ease-in-out; }
+
+.animate-fade-up-delay-1 { animation: fade-up 0.5s ease-out 0.1s forwards; opacity: 0; }
+.animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
+.animate-fade-up-delay-3 { animation: fade-up 0.5s ease-out 0.3s forwards; opacity: 0; }
+.animate-fade-up-delay-4 { animation: fade-up 0.5s ease-out 0.4s forwards; opacity: 0; }
+
+/* ─── Scrollbar ──────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(6,214,196,0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(6,214,196,0.4); }
+
+/* ─── Certificate ────────────────────────────────────────────────── */
+.certificate-page {
+  background: #ffffff;
+  color: #111827;
+  font-family: 'Satoshi', system-ui, sans-serif;
+}
+
+/* ─── Onboarding ─────────────────────────────────────────────────── */
+.onboarding-backdrop {
+  backdrop-filter: blur(2px);
+  background: rgba(0,0,0,0.6);
+}

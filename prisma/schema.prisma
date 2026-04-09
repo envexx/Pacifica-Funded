@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String    @id @default(uuid())
+  walletAddress         String    @unique @map("wallet_address")
+  privyUserId           String?   @unique @map("privy_user_id")
+  displayName           String?   @map("display_name")
+  twitterHandle         String?   @map("twitter_handle")
+  builderCodeApproved   Boolean   @default(false) @map("builder_code_approved")
+  builderCodeApprovedAt DateTime? @map("builder_code_approved_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model ChallengeTier {
+  id                  String    @id
+  name                String
+  simulatedCapital    Decimal   @map("simulated_capital") @db.Decimal(20, 4)
+  profitTargetPct     Decimal   @map("profit_target_pct") @db.Decimal(10, 4)
+  maxTotalDrawdownPct Decimal   @map("max_total_drawdown_pct") @db.Decimal(10, 4)
+  maxDailyDrawdownPct Decimal   @map("max_daily_drawdown_pct") @db.Decimal(10, 4)
+  minTradingDays      Int       @map("min_trading_days")
+  durationDays        Int       @map("duration_days")
+  description         String?
+  color               String    @default("#06b6d4")
+  sortOrder           Int       @default(0) @map("sort_order")
+  challenges          Challenge[]
+
+  @@map("challenge_tiers")
+}
+
+model Challenge {
+  id                  String    @id @default(uuid())
+  walletAddress       String    @map("wallet_address")
+  tierId              String    @map("tier_id")
+
+  // Snapshot of tier rules at start
+  simulatedCapital    Decimal   @map("simulated_capital") @db.Decimal(20, 4)
+  profitTargetPct     Decimal   @map("profit_target_pct") @db.Decimal(10, 4)
+  maxTotalDrawdownPct Decimal   @map("max_total_drawdown_pct") @db.Decimal(10, 4)
+  maxDailyDrawdownPct Decimal   @map("max_daily_drawdown_pct") @db.Decimal(10, 4)
+  minTradingDays      Int       @map("min_trading_days")
+  durationDays        Int       @map("duration_days")
+
+  // Lifecycle
+  status              String    @default("active")
+  startedAt           DateTime  @default(now()) @map("started_at")
+  deadlineAt          DateTime  @map("deadline_at")
+  completedAt         DateTime? @map("completed_at")
+
+  // Live metrics
+  currentEquity       Decimal   @default(0) @map("current_equity") @db.Decimal(20, 4)
+  cumulativePnl       Decimal   @default(0) @map("cumulative_pnl") @db.Decimal(20, 4)
+  peakEquity          Decimal   @default(0) @map("peak_equity") @db.Decimal(20, 4)
+  peakEquityToday     Decimal   @default(0) @map("peak_equity_today") @db.Decimal(20, 4)
+  dailyDrawdownPct    Decimal   @default(0) @map("daily_drawdown_pct") @db.Decimal(10, 4)
+  totalDrawdownPct    Decimal   @default(0) @map("total_drawdown_pct") @db.Decimal(10, 4)
+  profitPct           Decimal   @default(0) @map("profit_pct") @db.Decimal(10, 4)
+  tradingDays         Int       @default(0) @map("trading_days")
+  totalTrades         Int       @default(0) @map("total_trades")
+  totalVolume         Decimal   @default(0) @map("total_volume") @db.Decimal(20, 4)
+  winRate             Decimal   @default(0) @map("win_rate") @db.Decimal(10, 4)
+  lastEvaluatedAt     DateTime? @map("last_evaluated_at")
+  failureReason       String?   @map("failure_reason")
+
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  tier                ChallengeTier          @relation(fields: [tierId], references: [id])
+  trades              ChallengeTrade[]
+  snapshots           ChallengeDailySnapshot[]
+  certificate         Certificate?
+
+  @@index([walletAddress])
+  @@index([status])
+  @@map("challenges")
+}
+
+model ChallengeTrade {
+  id            String    @id @default(uuid())
+  challengeId   String    @map("challenge_id")
+  walletAddress String    @map("wallet_address")
+  historyId     BigInt    @unique @map("history_id")
+  orderId       BigInt?   @map("order_id")
+  symbol        String
+  amount        Decimal   @db.Decimal(20, 8)
+  price         Decimal   @db.Decimal(20, 4)
+  entryPrice    Decimal   @map("entry_price") @db.Decimal(20, 4)
+  fee           Decimal   @default(0) @db.Decimal(20, 8)
+  pnl           Decimal   @db.Decimal(20, 8)
+  eventType     String?   @map("event_type")
+  side          String
+  cause         String    @default("normal")
+  tradedAt      DateTime  @map("traded_at")
+  notionalValue Decimal?  @map("notional_value") @db.Decimal(20, 4)
+  runningPnl    Decimal?  @map("running_pnl") @db.Decimal(20, 8)
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  challenge     Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+  @@map("challenge_trades")
+}
+
+model ChallengeDailySnapshot {
+  id               String    @id @default(uuid())
+  challengeId      String    @map("challenge_id")
+  snapshotDate     DateTime  @map("snapshot_date") @db.Date
+  openingEquity    Decimal   @map("opening_equity") @db.Decimal(20, 4)
+  closingEquity    Decimal?  @map("closing_equity") @db.Decimal(20, 4)
+  peakEquity       Decimal   @map("peak_equity") @db.Decimal(20, 4)
+  dailyPnl         Decimal   @default(0) @map("daily_pnl") @db.Decimal(20, 4)
+  dailyDrawdownPct Decimal   @default(0) @map("daily_drawdown_pct") @db.Decimal(10, 4)
+  tradeCount       Int       @default(0) @map("trade_count")
+
+  challenge        Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, snapshotDate])
+  @@map("challenge_daily_snapshots")
+}
+
+model Certificate {
+  id              String    @id @default(uuid())
+  challengeId     String    @unique @map("challenge_id")
+  walletAddress   String    @map("wallet_address")
+  tierId          String    @map("tier_id")
+  finalPnlPct     Decimal   @map("final_pnl_pct") @db.Decimal(10, 4)
+  finalEquity     Decimal   @map("final_equity") @db.Decimal(20, 4)
+  totalTrades     Int       @map("total_trades")
+  totalVolume     Decimal   @map("total_volume") @db.Decimal(20, 4)
+  winRate         Decimal   @map("win_rate") @db.Decimal(10, 4)
+  tradingDays     Int       @map("trading_days")
+  daysToComplete  Int       @map("days_to_complete")
+  issuedAt        DateTime  @default(now()) @map("issued_at")
+  certificateHash String    @unique @map("certificate_hash")
+  shareCount      Int       @default(0) @map("share_count")
+
+  challenge       Challenge @relation(fields: [challengeId], references: [id])
+
+  @@index([walletAddress])
+  @@map("certificates")
+}
